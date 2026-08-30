@@ -1,138 +1,264 @@
-# SIGMA — Sistema Integrado de Gestão Empresarial
+# SIGMA — Sistema Integrado de Gestão Empresarial (ERP)
 
-[![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
-[![Fastify](https://img.shields.io/badge/Fastify-v5-000000?logo=fastify&logoColor=white)](https://fastify.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Prisma](https://img.shields.io/badge/Prisma-v7-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Material_UI](https://img.shields.io/badge/MUI-v6%2Fv7-007FFF?logo=mui&logoColor=white)](https://mui.com/)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![Node.js](https://img.shields.io/badge/Node.js-20+-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Fastify](https://img.shields.io/badge/Fastify-v5.8-000000?style=flat-square&logo=fastify&logoColor=white)](https://fastify.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-v7.7-2D3748?style=flat-square&logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
+[![React](https://img.shields.io/badge/React-19.2-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
+[![Material_UI](https://img.shields.io/badge/MUI-v9-007FFF?style=flat-square&logo=mui&logoColor=white)](https://mui.com/)
+[![Biome](https://img.shields.io/badge/Linter-Biome-60A5FA?style=flat-square&logo=biome&logoColor=white)](https://biomejs.dev/)
 
-Sistema ERP modular desenvolvido para gerenciamento integrado de estoque multi-armazém, catálogo de produtos com especificações dinâmicas por SKU, fluxo de pedidos de compra e venda, controle de acesso baseado em funções (RBAC) e trilha de auditoria completa.
+Sistema de Gestão Empresarial (ERP) modular e desacoplado, focado em alta performance, consistência transacional e segurança rigorosa. Projetado para gerenciar operações completas de distribuição e manufatura: múltiplos armazéns, controle de estoque com reservas, catálogo hierárquico com variações dinâmicas de SKU, ciclo de vida de pedidos de compra e venda, controle de acesso baseado em funções (RBAC) e trilha de auditoria imutável.
 
 ---
 
 ## Sumário
 
-- [Arquitetura e Tecnologias](#arquitetura-e-tecnologias)
-- [Modelagem de Dados e UML](#modelagem-de-dados-e-uml)
-- [Módulos e Regras de Negócio](#módulos-e-regras-de-negócio)
-- [Segurança](#segurança)
-- [Estrutura do Projeto](#estrutura-do-projeto)
-- [Instalação e Execução](#instalação-e-execução)
-- [Documentação da API (Swagger)](#documentação-da-api-swagger)
-- [Scripts Disponíveis](#scripts-disponíveis)
+1. [Visão Geral e Contexto](#visão-geral-e-contexto)
+2. [Destaques de Engenharia e Decisões de Arquitetura](#destaques-de-engenharia-e-decisões-de-arquitetura)
+3. [Arquitetura do Sistema](#arquitetura-do-sistema)
+4. [Modelagem de Dados e Entidades](#modelagem-de-dados-e-entidades)
+5. [Matriz de Controle de Acesso (RBAC)](#matriz-de-controle-de-acesso-rbac)
+6. [Catálogo Completo de Endpoints (API REST)](#catálogo-completo-de-endpoints-api-rest)
+7. [Segurança e Tratamento de Exceções](#segurança-e-tratamento-de-exceções)
+8. [Frontend SPA (React 19 + MUI)](#frontend-spa-react-19--mui)
+9. [Instalação e Execução](#instalação-e-execução)
+10. [Documentação Interativa (Swagger)](#documentação-interativa-swagger)
+11. [Scripts do Projeto](#scripts-do-projeto)
 
 ---
 
-## Arquitetura e Tecnologias
+## Visão Geral e Contexto
 
-O sistema é dividido em duas camadas desacopladas (Backend RESTful e Frontend SPA):
+O SIGMA foi desenvolvido como um projeto full-stack de nível empresarial para resolver os principais gargalos operacionais de empresas que lidam com múltiplos centros de distribuição e alta rotatividade de inventário:
 
-### Backend (`/SIGMA`)
-- **Runtime:** Node.js (ESM)
-- **Framework Web:** Fastify v5 (arquitetura assíncrona orientada a plugins e baixo overhead)
-- **ORM & Banco de Dados:** Prisma ORM v7 com PostgreSQL 15
-- **Validação de Dados:** Zod (validação estrita de contratos de entrada/saída e sanitização)
-- **Criptografia & Autenticação:** Argon2id (hashing de credenciais com resistência a ataques paralelos/GPU) e `@fastify/jwt` (tokens JWT assinados)
-- **Documentação de Rotas:** OpenAPI 3.0 via `@fastify/swagger` e interface interativa com `@fastify/swagger-ui`
-- **Controle de Taxa & Headers:** `@fastify/rate-limit`, `@fastify/helmet` e `@fastify/cors`
-- **Linting & Formatação:** Biome
-
-### Frontend (`/SIGMA-FRONTEND/SIGMA`)
-- **Biblioteca SPA:** React 19 + TypeScript
-- **Bundler & Dev Server:** Vite
-- **Interface & Componentes:** Material UI (MUI) com DataGrid avançado (`@mui/x-data-grid`)
-- **Gerenciamento de Formulários:** React Hook Form integrado a `@hookform/resolvers/zod`
-- **Roteamento:** React Router DOM v7 com controle de acesso dinâmico por permissão de rota
-- **Cliente HTTP:** Axios com interceptors para injeção automática de Bearer Token e tratamento de sessão
+- **Controle de Estoque Preciso:** Separação lógica entre estoque físico disponível, estoque reservado para pedidos em processamento e limites de reposição (estoque mínimo).
+- **Rastreabilidade de Movimentações:** Registro obrigatório de tipo, quantidade, operador e documento de referência em cada movimentação física de mercadorias.
+- **Flexibilidade de Catálogo:** Suporte a produtos genéricos com múltiplos SKUs contendo atributos técnicos em JSON dinâmico (tensão, cor, lote, memória) e cubagem volumétrica (peso, largura, altura, profundidade).
+- **Conformidade e Auditoria:** Trilha de auditoria imutável (`append-only`) para ações críticas de sistema (criação, edição, deleção lógica e autenticação).
 
 ---
 
-## Modelagem de Dados e UML
+## Destaques de Engenharia e Decisões de Arquitetura
 
-O modelo de dados relacional foi projetado para garantir integridade referencial, histórico de movimentações e isolamento de entidades.
+| Decisão | Tecnologia / Abordagem | Justificativa Técnica |
+| :--- | :--- | :--- |
+| **HTTP Framework** | **Fastify v5** | Desempenho significativamente superior ao Express devido à arquitetura assíncrona baseada em eventos, compilação de schemas JSON e overhead mínimo de ciclo de vida. |
+| **Acesso a Dados** | **Prisma ORM v7 + PostgreSQL 15** | Segurança estrita de tipos em tempo de compilação (*Type-safe queries*), suporte a migrações declarativas versionadas e chave primária composta nativa. |
+| **Padrão de Camadas** | **Controller-Repository-Schema** | Separação explícita de responsabilidades: validação na borda (Zod), orquestração HTTP (Controllers), abstração de persistência (Repositories) e integridade de banco (Prisma). |
+| **Criptografia de Senhas** | **Argon2id** | Vencedor do *Password Hashing Competition*. Oferece resistência a ataques por hardware dedicado (ASIC/GPU) via parametrização de memória e tempo (`t=3, m=65536, p=4`). |
+| **Prevenção de Timing Attacks** | **Dummy Hash Fallback** | Verificação temporal constante na autenticação: se o e-mail não existir, o sistema processa um hash falso para evitar enumeração de usuários por discrepância de latência. |
+| **Validação e Sanitização** | **Zod Schemas** | Validação estrita de contratos de entrada, regex para bloqueio de tags HTML (prevenção a XSS armazenado), validação de formato de CPF/CNPJ e estados brasileiros (UF). |
+| **Controle de Acesso** | **RBAC Granular** | Permissões atômicas por escopo (`INVENTORY_READ`, `SALES_WRITE`, etc.) com verificação via middleware na API e guardas de rota no frontend. |
+| **Auditoria Imutável** | **Append-Only Logs** | O módulo de auditoria não possui rotas de alteração (`PUT`/`PATCH`) ou remoção (`DELETE`), garantindo histórico fidedigno de auditoria forense. |
+
+---
+
+## Arquitetura do Sistema
+
+```mermaid
+flowchart TD
+    subgraph Client ["Frontend Client (SPA)"]
+        UI["React 19 + Material UI"]
+        RTR["React Router v7 (PermissionRoute)"]
+        CTX["AuthContext (JWT Session)"]
+        AX["Axios Client (Bearer Interceptor)"]
+    end
+
+    subgraph Backend ["Backend API (Fastify v5)"]
+        MW["Middlewares (Helmet, CORS, RateLimit)"]
+        AUTH["JWT Verification & RBAC Guard"]
+        CTRL["Controllers (HTTP Handlers)"]
+        VAL["Zod Schemas (Contract & XSS Sanitization)"]
+        REP["Repositories (Domain Data Access)"]
+        ERR["Global Error Handler (Prisma/Zod/JWT)"]
+    end
+
+    subgraph Database ["Persistence Layer"]
+        PRISMA["Prisma ORM Client"]
+        PG[("PostgreSQL 15 (Docker)")]
+    end
+
+    UI --> RTR
+    RTR --> CTX
+    CTX --> AX
+    AX -- "HTTPS / JSON" --> MW
+    MW --> AUTH
+    AUTH --> VAL
+    VAL --> CTRL
+    CTRL --> REP
+    REP --> PRISMA
+    PRISMA --> PG
+    CTRL -. "Exceções" .-> ERR
+```
+
+---
+
+## Modelagem de Dados e Entidades
+
+O modelo relacional é estruturado para garantir integridade referencial estrita e isolamento transacional.
 
 ![Diagrama UML](diagrama_uml.png)
 
-> O documento completo da modelagem em formato vetorial está disponível em [`UML.pdf`](UML.pdf).
+> O diagrama vetorial completo está disponível em [`UML.pdf`](UML.pdf).
 
-### Principais Entidades:
-- **`User` & `Role`:** Autenticação de operadores e controle de permissões por array de escopos (`permissions`).
-- **`Category`, `Brand`, `Product` & `SKUItem`:** Catálogo hierárquico. O modelo `SKUItem` contém atributos flexíveis em formato JSON (`attributes`), peso e dimensões físicas.
-- **`Warehouse` & `StockBalance`:** Suporte a múltiplos centros de distribuição com chave composta `(skuId, warehouseId)`, controlando quantidade disponível, reservada e estoque mínimo.
-- **`InventoryTransaction`:** Histórico imutável de movimentações de inventário (`PURCHASE_RECEIPT`, `SALES_DISPATCH`, `MANUAL_ADJUSTMENT`, `INTERNAL_TRANSFER`).
-- **`Supplier` & `Customer`:** Parceiros comerciais com identificação via CPF ou CNPJ e validação de formato de endereço.
-- **`PurchaseOrder` & `PurchaseOrderItem`:** Pedidos de compra com estados de ciclo de vida (`DRAFT`, `ORDERED`, `RECEIVED`, `CANCELED`).
-- **`SalesOrder` & `SalesOrderItem`:** Pedidos de venda com estados de ciclo de vida (`DRAFT`, `CONFIRMED`, `DISPATCHED`, `DELIVERED`, `CANCELED`).
-- **`AuditLog`:** Trilha de auditoria das ações do sistema com vínculo ao operador, tipo de entidade e operação executada.
+### Dicionário de Entidades Principais
 
----
-
-## Módulos e Regras de Negócio
-
-### 1. Autenticação e RBAC
-- Login via JWT com geração de payload contendo escopos do usuário.
-- Proteção contra *timing attacks* na autenticação através de verificação temporal segura com hash simulado quando o usuário não existe.
-- Middleware de autorização `requirePermission(...)` aplicado granularmente nos endpoints e no roteador do frontend.
-
-### 2. Gestão de Catálogo e SKU
-- Cadastro desacoplado de Produtos (conceito geral) e SKUs (itens comercializáveis com variações).
-- Suporte a metadados dinâmicos por SKU (voltagem, cor, tamanho, lote) via campo `JSON`.
-- Cálculos volumétricos a partir das dimensões físicas cadastradas.
-
-### 3. Estoque e Multi-Armazém
-- Rastreabilidade de saldos por armazém independente.
-- Registro obrigatório de transação de inventário com operador responsável a cada alteração de estoque.
-- Controle de estoque mínimo para disparo de alertas de reposição.
-
-### 4. Suprimentos e Vendas
-- Pedidos de compra com cálculo de custo unitário e atualização de saldo mediante recebimento (`RECEIVED`).
-- Pedidos de venda com validação de cliente e itens associados.
-- Transições de status estritas com validação de regras de transição.
-
-### 5. Auditoria do Sistema
-- Registro de operações críticas (`CREATE`, `UPDATE`, `DELETE`, `LOGIN`, `STATUS_CHANGE`).
-- Armazenamento de detalhes da alteração e carimbo de data/hora (`timestamp`).
+1. **`User` & `Role`:**
+   - Controle de operadores do sistema. Cada operador possui um vínculo obrigatório com uma `Role`, que define a lista de permissões (`String[]`).
+2. **`Category`, `Brand`, `Product` & `SKUItem`:**
+   - Hierarquia de catálogo: `Category` (1:N) -> `Product` (N:1) <- `Brand`.
+   - Cada `Product` se desdobra em múltiplos `SKUItem`, contendo código de barras/SKU único, preço de venda, dimensões físicas (peso, largura, altura, profundidade) e metadados flexíveis (`attributes: Json`).
+3. **`Warehouse`, `StockBalance` & `InventoryTransaction`:**
+   - Suporte a múltiplos depósitos (`Warehouse`).
+   - Saldo de estoque (`StockBalance`) mapeado por chave primária composta `(skuId, warehouseId)`, controlando `availableQuantity`, `reservedQuantity` e `minQuantity`.
+   - Cada movimentação física gera um registro em `InventoryTransaction` com tipo (`PURCHASE_RECEIPT`, `SALES_DISPATCH`, `MANUAL_ADJUSTMENT`, `INTERNAL_TRANSFER`), quantidade, notas e operador responsável.
+4. **`Supplier` & `Customer`:**
+   - Entidades comerciais com validação discriminada de documento (`CPF` com 11 dígitos ou `CNPJ` com 14 dígitos), e-mail único e endereço estruturado com validação de UF.
+5. **`PurchaseOrder` & `PurchaseOrderItem`:**
+   - Pedidos de compra vinculados a um fornecedor e armazém de destino.
+   - Ciclo de estados: `DRAFT` $\rightarrow$ `ORDERED` $\rightarrow$ `RECEIVED` (gera entrada de estoque) $\rightarrow$ `CANCELED`.
+6. **`SalesOrder` & `SalesOrderItem`:**
+   - Pedidos de venda vinculados a clientes.
+   - Ciclo de estados: `DRAFT` $\rightarrow$ `CONFIRMED` (reserva estoque) $\rightarrow$ `DISPATCHED` $\rightarrow$ `DELIVERED` $\rightarrow$ `CANCELED`.
+7. **`AuditLog`:**
+   - Registro cronológico imutável com tipo de ação (`CREATE`, `UPDATE`, `DELETE`, `LOGIN`, `LOGOUT`, `STATUS_CHANGE`), tipo de entidade, ID do recurso e operador.
 
 ---
 
-## Segurança
+## Matriz de Controle de Acesso (RBAC)
 
-- **Proteção contra Injeção e XSS:** Sanitização e validação de tipos em tempo de execução via Zod.
-- **Argon2id:** Algoritmo de derivação de chave de última geração para senhas.
-- **Rate Limiting:** Limitação de requisições por IP via `@fastify/rate-limit` para contenção de ataques de força bruta.
-- **CORS Estrito:** Whitelist configurável de origens permitidas via variável de ambiente.
-- **Security Headers:** Configuração de CSP, X-Frame-Options e proteções de cabeçalho via `@fastify/helmet`.
-- **Prevenção de Vazamentos:** Arquivos de variáveis (`.env`), diretórios de dados de banco (`volumes/`) e artefatos de compilação devidamente excluídos do controle de versão.
+O sistema utiliza controle de acesso granular baseado em escopos:
+
+| Escopo | Permissões Concedidas |
+| :--- | :--- |
+| `ALL` | Acesso irrestrito a todos os módulos e operações do sistema (Superadministrador). |
+| `INVENTORY_READ` | Consulta de categorias, marcas, produtos, SKUs, armazéns, saldos e movimentações. |
+| `INVENTORY_WRITE` | Criação, edição e exclusão lógica de catálogo, armazéns e realização de ajustes de estoque. |
+| `PURCHASE_READ` | Consulta de fornecedores, pedidos de compra e seus respectivos itens. |
+| `PURCHASE_WRITE` | Cadastro de fornecedores, criação de pedidos de compra e alteração de status (`ORDERED`, `RECEIVED`). |
+| `SALES_READ` | Consulta de clientes, pedidos de venda e itens de faturamento. |
+| `SALES_WRITE` | Cadastro de clientes, criação de pedidos de venda e atualização de status de entrega. |
+| `USERS_READ` | Visualização de usuários cadastrados e perfis de permissão (`Roles`). |
+| `USERS_WRITE` | Criação, alteração de dados, atribuição de perfis e desativação de usuários. |
+| `AUDIT_READ` | Consulta da trilha de auditoria e histórico de logs do sistema. |
+| `AUDIT_WRITE` | Emissão programática de logs de auditoria (uso interno dos serviços). |
 
 ---
 
-## Estrutura do Projeto
+## Catálogo Completo de Endpoints (API REST)
 
-```text
-SIGMA/
-├── docker-compose.yaml        # Configuração do container PostgreSQL
-├── package.json               # Dependências e scripts do backend
-├── tsconfig.json              # Configuração do compilador TypeScript
-├── biome.json                 # Configuração de linter e formatador Biome
-├── prisma.config.ts           # Configuração de ambiente do Prisma
-├── diagrama_uml.png           # Diagrama visual de entidades
-├── UML.pdf                    # Modelagem conceitual completa
-├── prisma/
-│   ├── schema.prisma          # Definição do schema e modelos de dados
-│   ├── migrations/            # Histórico de migrações SQL versionadas
-│   └── seed.ts                # Seed inicial (administrador, papéis e catálogo)
-└── src/
-    ├── server.ts              # Ponto de entrada do servidor Fastify
-    ├── app.ts                 # Configuração de rotas e plugins Fastify
-    ├── controllers/           # Camada de controle de requisições HTTP
-    ├── repositories/          # Camada de acesso a dados com Prisma
-    ├── routers/               # Definição e mapeamento de rotas
-    ├── schemas/               # Schemas de validação Zod e contratos OpenAPI
-    └── lib/                   # Utilitários (JWT, RBAC, Swagger, Middlewares, Prisma)
-```
+Todas as rotas (exceto `/auth/login` e `/`) exigem o cabeçalho `Authorization: Bearer <JWT_TOKEN>`.
+
+### Autenticação & Perfil
+| Método | Endpoint | Permissão | Descrição | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `POST` | `/auth/login` | *Público* | Autentica usuário via e-mail e senha. Rate limit de 10 req/min. | `200`, `401`, `403`, `429` |
+| `GET` | `/auth/me` | *Autenticado* | Retorna dados do operador logado e escopos ativos. | `200`, `401`, `404` |
+| `GET` | `/` | *Público* | Health check e informações básicas da API. | `200` |
+
+### Catálogo e Produtos
+| Método | Endpoint | Permissão | Descrição | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/categories` | `INVENTORY_READ` | Lista todas as categorias cadastradas. | `200`, `401`, `403` |
+| `GET` | `/categories/:id` | `INVENTORY_READ` | Retorna detalhes de uma categoria por UUID. | `200`, `404` |
+| `POST` | `/categories` | `INVENTORY_WRITE` | Cadastra nova categoria com validação XSS. | `201`, `400` |
+| `PUT` | `/categories/:id` | `INVENTORY_WRITE` | Atualiza dados cadastrais da categoria. | `200`, `400`, `404` |
+| `DELETE` | `/categories/:id` | `INVENTORY_WRITE` | Exclui categoria do sistema. | `200`, `404` |
+| `GET` | `/brands` | `INVENTORY_READ` | Lista marcas cadastradas. | `200`, `401`, `403` |
+| `POST` | `/brands` | `INVENTORY_WRITE` | Cadastra nova marca. | `201`, `400` |
+| `PUT` | `/brands/:id` | `INVENTORY_WRITE` | Atualiza marca existente. | `200`, `404` |
+| `DELETE` | `/brands/:id` | `INVENTORY_WRITE` | Remove marca do sistema. | `200`, `404` |
+| `GET` | `/products` | `INVENTORY_READ` | Lista produtos com vínculo de categoria e marca. | `200`, `401`, `403` |
+| `POST` | `/products` | `INVENTORY_WRITE` | Cadastra produto pai. | `201`, `400` |
+| `PUT` | `/products/:id` | `INVENTORY_WRITE` | Atualiza dados do produto. | `200`, `404` |
+| `DELETE` | `/products/:id` | `INVENTORY_WRITE` | Remove produto. | `200`, `404` |
+| `GET` | `/sku-items` | `INVENTORY_READ` | Lista itens SKU com preços e cubagem física. | `200`, `401`, `403` |
+| `POST` | `/sku-items` | `INVENTORY_WRITE` | Cadastra SKU com validação de código único e atributos JSON. | `201`, `400`, `409` |
+| `PUT` | `/sku-items/:id` | `INVENTORY_WRITE` | Atualiza dados e dimensões do SKU. | `200`, `404` |
+| `DELETE` | `/sku-items/:id` | `INVENTORY_WRITE` | Remove SKU. | `200`, `404` |
+
+### Armazéns e Controle de Estoque
+| Método | Endpoint | Permissão | Descrição | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/warehouses` | `INVENTORY_READ` | Lista centros de distribuição e depósitos. | `200`, `401`, `403` |
+| `POST` | `/warehouses` | `INVENTORY_WRITE` | Cadastra novo armazém com endereço validado. | `201`, `400` |
+| `PUT` | `/warehouses/:id` | `INVENTORY_WRITE` | Atualiza endereço e dados do armazém. | `200`, `404` |
+| `DELETE` | `/warehouses/:id` | `INVENTORY_WRITE` | Remove armazém. | `200`, `404` |
+| `GET` | `/stock-balances` | `INVENTORY_READ` | Lista saldos consolidados por SKU e depósito. | `200`, `401`, `403` |
+| `GET` | `/stock-balances/:skuId/:warehouseId` | `INVENTORY_READ` | Consulta saldo de SKU em depósito específico. | `200`, `404` |
+| `POST` | `/stock-balances` | `INVENTORY_WRITE` | Inicializa registro de saldo para chave composta. | `201`, `400`, `409` |
+| `PUT` | `/stock-balances/:skuId/:warehouseId` | `INVENTORY_WRITE` | Atualiza quantidades disponível, reservada e mínima. | `200`, `404` |
+| `DELETE` | `/stock-balances/:skuId/:warehouseId` | `INVENTORY_WRITE` | Exclui registro de saldo. | `200`, `404` |
+| `GET` | `/inventory-transactions` | `INVENTORY_READ` | Lista histórico completo de movimentações físicas. | `200`, `401`, `403` |
+| `POST` | `/inventory-transactions` | `INVENTORY_WRITE` | Registra movimentação de estoque com operador. | `201`, `400` |
+
+### Suprimentos (Compras) e Vendas
+| Método | Endpoint | Permissão | Descrição | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/suppliers` | `PURCHASE_READ` | Lista fornecedores com validação de documento. | `200`, `401`, `403` |
+| `POST` | `/suppliers` | `PURCHASE_WRITE` | Cadastra fornecedor (discrimina CPF/CNPJ). | `201`, `400`, `409` |
+| `PUT` | `/suppliers/:id` | `PURCHASE_WRITE` | Atualiza cadastro de fornecedor. | `200`, `404` |
+| `DELETE` | `/suppliers/:id` | `PURCHASE_WRITE` | Remove fornecedor. | `200`, `404` |
+| `GET` | `/purchase-orders` | `PURCHASE_READ` | Lista pedidos de compra emitidos. | `200`, `401`, `403` |
+| `POST` | `/purchase-orders` | `PURCHASE_WRITE` | Abre pedido de compra vinculado a fornecedor e CD. | `201`, `400` |
+| `PUT` | `/purchase-orders/:id` | `PURCHASE_WRITE` | Atualiza status do pedido (`ORDERED`, `RECEIVED`). | `200`, `400`, `404` |
+| `POST` | `/purchase-order-items` | `PURCHASE_WRITE` | Adiciona item e custo unitário ao pedido de compra. | `201`, `400` |
+| `GET` | `/customers` | `SALES_READ` | Lista clientes cadastrados. | `200`, `401`, `403` |
+| `POST` | `/customers` | `SALES_WRITE` | Cadastra cliente com validação estrita de CPF/CNPJ. | `201`, `400`, `409` |
+| `PUT` | `/customers/:id` | `SALES_WRITE` | Atualiza cadastro do cliente. | `200`, `404` |
+| `DELETE` | `/customers/:id` | `SALES_WRITE` | Remove cliente. | `200`, `404` |
+| `GET` | `/sales-orders` | `SALES_READ` | Lista pedidos de venda e status de faturamento. | `200`, `401`, `403` |
+| `POST` | `/sales-orders` | `SALES_WRITE` | Cria pedido de venda vinculado a cliente. | `201`, `400` |
+| `PUT` | `/sales-orders/:id` | `SALES_WRITE` | Atualiza status do pedido de venda. | `200`, `400`, `404` |
+| `POST` | `/sales-order-items` | `SALES_WRITE` | Adiciona item e preço unitário ao pedido de venda. | `201`, `400` |
+
+### Gestão de Acessos e Auditoria
+| Método | Endpoint | Permissão | Descrição | Status Codes |
+| :--- | :--- | :--- | :--- | :--- |
+| `GET` | `/users` | `USERS_READ` | Lista usuários e perfis vinculados. | `200`, `401`, `403` |
+| `POST` | `/users` | `USERS_WRITE` | Cria novo usuário com senha validada por regex e Argon2. | `201`, `400`, `409` |
+| `PUT` | `/users/:id` | `USERS_WRITE` | Atualiza usuário (re-hasheia senha se alterada). | `200`, `404` |
+| `DELETE` | `/users/:id` | `USERS_WRITE` | Remove operador. | `200`, `404` |
+| `GET` | `/roles` | `USERS_READ` | Lista perfis e escopos associados. | `200`, `401`, `403` |
+| `POST` | `/roles` | `USERS_WRITE` | Cria perfil de acesso com lista de permissões. | `201`, `400` |
+| `PUT` | `/roles/:id` | `USERS_WRITE` | Atualiza escopos do perfil. | `200`, `404` |
+| `DELETE` | `/roles/:id` | `USERS_WRITE` | Remove perfil de acesso. | `200`, `404` |
+| `GET` | `/audit-logs` | `AUDIT_READ` | Consulta trilha de auditoria completa (*Append-Only*). | `200`, `401`, `403` |
+| `GET` | `/audit-logs/:id` | `AUDIT_READ` | Detalhes de um evento de auditoria por ID. | `200`, `404` |
+
+---
+
+## Segurança e Tratamento de Exceções
+
+### 1. Handler Centralizado de Erros (`globalErrorHandler`)
+O sistema intercepta todas as exceções lançadas na pipeline e normaliza as respostas HTTP em formato padronizado:
+- **Erros Zod (`ZodError`):** Retorna código `400 Bad Request` com array estruturado de campos inválidos (`field`, `message`).
+- **Violação de Chave Única (`Prisma P2002`):** Retorna código `409 Conflict` identificando o campo duplicado (ex: e-mail, SKU, CPF/CNPJ).
+- **Registro Inexistente (`Prisma P2025`):** Retorna código `404 Not Found`.
+- **Restrição de Chave Estrangeira (`Prisma P2003`):** Retorna código `400 Bad Request` apontando a dependência inválida.
+- **Falha de Autenticação (`FST_JWT_*`):** Retorna código `401 Unauthorized`.
+
+### 2. Defesas Adicionais
+- **Sanitização XSS:** Regex estrito nos schemas Zod para bloquear strings contendo tags `<` e `>`.
+- **Proteção contra Brute-Force:** `@fastify/rate-limit` ativo globalmente e com política mais restrita (10 requisições/min) no endpoint de login.
+- **Segurança de Cabeçalhos:** `@fastify/helmet` ativo para proteção contra *Clickjacking*, MIME-sniffing e injeções de script.
+- **Comparação Temporal Segura:** Uso de `crypto.timingSafeEqual` para mitigação de ataques baseados em tempo.
+
+---
+
+## Frontend SPA (React 19 + MUI)
+
+O frontend foi desenvolvido com foco em produtividade, feedback visual imediato e integridade de sessão:
+
+- **Autenticação Reativa:** `AuthContext` decodifica claims do JWT no login e mantém o estado de autenticação em memória/armazenamento seguro.
+- **Guardas de Rota RBAC:** Componente `PermissionRoute` que intercepta acessos diretos por URL e redireciona usuários sem permissão para `/dashboard`.
+- **Navegação Dinâmica:** Sidebar do `DashboardLayout` renderiza apenas os módulos aos quais o usuário tem permissão explícita.
+- **Tabelas com DataGrid:** Listagens com paginação no servidor, ordenação dinâmica por coluna e filtros de busca.
+- **Prevenção de Perda de Dados:** Componente `DirtyFormWarning` que notifica o operador caso tente sair de uma tela com alterações não salvas no formulário.
+- **Tema Customizável:** Suporte a alternância dinâmica de tema Claro/Escuro via `ThemeContext`.
 
 ---
 
@@ -143,90 +269,75 @@ SIGMA/
 - [Docker](https://www.docker.com/) e [Docker Compose](https://docs.docker.com/compose/)
 - [npm](https://www.npmjs.com/) ou gerenciador de pacotes equivalente
 
-### 1. Clonar o Repositório
+### Passo 1: Clonar o Repositório e Configurar Variáveis
 ```bash
 git clone https://github.com/SEU_USUARIO/SIGMA.git
 cd SIGMA
-```
-
-### 2. Configurar Variáveis de Ambiente
-Copie o arquivo de exemplo e ajuste se necessário:
-```bash
 cp .env.example .env
 ```
 
-Conteúdo padrão do `.env`:
-```env
-DATABASE_URL="postgresql://pblc01:pblc01@localhost:5432/pblc01?schema=public"
-JWT_SECRET="e7f4421fe71e11943ec68bab7dccbf26ef79b289ec16100a2e6d4c3dc462af72bd72a4eb610e3e177e7fc27d507e8460"
-JWT_EXPIRES_IN="8h"
-NODE_ENV="development"
-CORS_ORIGINS="http://localhost:5173,http://localhost:3000"
-PORT=3001
-HOST=0.0.0.0
-```
-
-### 3. Subir o Banco de Dados (Docker)
-Inicie o container PostgreSQL:
+### Passo 2: Inicializar o Banco de Dados (Docker)
+Inicie o container PostgreSQL 15:
 ```bash
 docker compose up -d
 ```
 
-### 4. Executar Migrações e Seed do Backend
-Instale as dependências e aplique as tabelas no banco:
+### Passo 3: Instalar Dependências e Executar Migrações
 ```bash
 npm install
 npm run db:migrate
 npm run db:seed
 ```
 
-O seed cria os seguintes dados iniciais para acesso:
+O seed inicial cria a seguinte conta de acesso:
 - **E-mail:** `admin@sigma.com`
 - **Senha:** `Admin@123456`
-- **Papel:** `Administrador` (permissão `ALL`)
+- **Perfil:** `Administrador` (escopo total `ALL`)
 
-### 5. Iniciar a API (Backend)
+### Passo 4: Iniciar o Servidor Backend
 ```bash
 npm run dev
 ```
-A API estará disponível em: `http://localhost:3001`.
+O servidor estará respondendo em: `http://localhost:3001`.
 
 ---
 
-### 6. Executar o Frontend
-
-Em outro terminal, navegue até a pasta do frontend e execute:
+### Passo 5: Executar o Frontend SPA
+Em um terminal separado:
 ```bash
 cd ../SIGMA-FRONTEND/SIGMA
-npm install
 cp .env.example .env
+npm install
 npm run dev
 ```
-O frontend estará acessível em: `http://localhost:5173`.
+Acesse a aplicação em: `http://localhost:5173`.
 
 ---
 
-## Documentação da API (Swagger)
+## Documentação Interativa (Swagger)
 
-Com o servidor backend em execução, acesse a documentação interativa OpenAPI no navegador:
+Com a API em execução, acesse a documentação interativa OpenAPI no navegador:
 
 ```text
 http://localhost:3001/docs
 ```
 
-A interface do Swagger UI permite visualizar esquemas de requisição/resposta, parâmetros de rota e realizar testes autenticados inserindo o token JWT no botão **Authorize**.
+Para executar requisições autenticadas no Swagger UI:
+1. Faça login na rota `POST /auth/login` informando as credenciais de teste.
+2. Copie o `token` retornado.
+3. Clique no botão **Authorize** (topo superior direito da página do Swagger) e insira o token no formato `Bearer <SEU_TOKEN>`.
 
 ---
 
-## Scripts Disponíveis
+## Scripts do Projeto
 
 | Comando | Descrição |
 | :--- | :--- |
-| `npm run dev` | Inicia o servidor backend em modo de desenvolvimento com hot-reload (tsx). |
-| `npm run build` | Compila o projeto TypeScript para JavaScript na pasta `dist/`. |
-| `npm run start` | Executa a versão compilada em produção a partir de `dist/server.js`. |
-| `npm run db:migrate` | Executa as migrações pendentes no banco PostgreSQL. |
-| `npm run db:seed` | Popula o banco com os dados iniciais do sistema. |
-| `npm run check` | Executa análise estática de código com o Biome. |
-| `npm run lint` | Corrige problemas automáticos de lint com o Biome. |
-| `npm run format` | Formata o código-fonte de acordo com as regras do Biome. |
+| `npm run dev` | Inicia o servidor backend em modo de desenvolvimento com hot-reload (`tsx`). |
+| `npm run build` | Compila o código TypeScript para JavaScript na pasta `dist/`. |
+| `npm run start` | Executa o servidor compilado em ambiente de produção a partir de `dist/server.js`. |
+| `npm run db:migrate` | Aplica migrações pendentes do Prisma no banco de dados. |
+| `npm run db:seed` | Executa o script de seed para popular o banco de dados com dados iniciais. |
+| `npm run check` | Executa análise estática de linter e formatação com o Biome. |
+| `npm run lint` | Aplica correções automáticas de código com o Biome. |
+| `npm run format` | Formata todo o código-fonte de acordo com as diretrizes do Biome. |
