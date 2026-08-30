@@ -271,7 +271,7 @@ O frontend foi desenvolvido com foco em produtividade, feedback visual imediato 
 
 ### Passo 1: Clonar o Repositório e Configurar Variáveis
 ```bash
-git clone https://github.com/SEU_USUARIO/SIGMA.git
+git clone https://github.com/alighieribot/SIGMA.git
 cd SIGMA
 cp .env.example .env
 ```
