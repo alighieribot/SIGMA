@@ -1,0 +1,11 @@
+services:
+  db:
+    image: postgres:15.3
+    volumes:
+      - ./volumes/postgres/data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_PASSWORD: pblc01
+      POSTGRES_USER: pblc01
+      POSTGRES_DB: pblc01
+    ports:
+      - "5432:5432"
